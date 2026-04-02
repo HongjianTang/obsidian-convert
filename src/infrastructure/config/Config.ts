@@ -69,6 +69,29 @@ export interface IncrementalConfig {
   watchDebounce?: number;
 }
 
+export type BrokenWikiLinkHandling = 'keep' | 'remove' | 'placeholder' | 'text' | 'brokenLinkTarget';
+
+export type BrokenWikiLinkTargetStrategy = 'url' | 'page' | 'grayed';
+
+export interface BrokenWikiLinkTargetConfig {
+  strategy: BrokenWikiLinkTargetStrategy;
+  target: string;
+}
+
+/**
+ * WikiLink conversion configuration
+ */
+export interface WikiLinkConfig {
+  /** How to handle broken wiki links (default: 'keep') */
+  brokenLinkHandling?: BrokenWikiLinkHandling;
+  /** Placeholder text for broken links (use {target} for the link target) */
+  brokenLinkPlaceholder?: string;
+  /** Configuration for brokenLinkTarget strategy */
+  brokenLinkTarget?: BrokenWikiLinkTargetConfig;
+  /** Whether to add .md extension to links (default: true) */
+  addMdExtension?: boolean;
+}
+
 /**
  * Main configuration for obsidian-convert
  */
@@ -81,6 +104,8 @@ export interface Config {
   attachmentDir?: string;
   /** Link resolution configuration */
   linkResolution?: LinkResolutionConfig;
+  /** WikiLink processing configuration */
+  wikiLink?: WikiLinkConfig;
   /** Streaming configuration for large files */
   streaming?: StreamingConfig;
   /** Worker thread configuration */

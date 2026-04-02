@@ -17,7 +17,7 @@ OPTIONS:
   --dry-run             Preview conversion without writing files
   -v, --verbose         Show detailed output
   --no-interactive     Disable interactive progress bars and colors
-  --broken-links <action> How to handle broken links: keep, remove, placeholder (default: keep)
+  --broken-links <action> How to handle broken links: keep, remove, placeholder, text, brokenLinkTarget (default: keep)
   --report <format>     Generate report: json or html
   --report-output <path> Output path for report file
   -h, --help            Show this help message

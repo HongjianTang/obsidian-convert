@@ -1,6 +1,13 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { Config, ConfigLoader, SourceFolderConfig } from './Config';
+import {
+  Config,
+  ConfigLoader,
+  SourceFolderConfig,
+  WikiLinkConfig,
+  BrokenWikiLinkHandling,
+  BrokenWikiLinkTargetStrategy,
+} from './Config';
 import {
   BuiltInTransformerName,
   TransformerConfig,
@@ -29,6 +36,21 @@ export class ConfigError extends Error {
  * Default configuration values
  */
 const DEFAULT_ATTACHMENT_DIR = 'public/attachments';
+const DEFAULT_WIKILINK_ADD_MD_EXTENSION = true;
+
+const BROKEN_WIKILINK_HANDLING_VALUES: ReadonlyArray<BrokenWikiLinkHandling> = [
+  'keep',
+  'remove',
+  'placeholder',
+  'text',
+  'brokenLinkTarget',
+];
+
+const BROKEN_WIKILINK_TARGET_STRATEGY_VALUES: ReadonlyArray<BrokenWikiLinkTargetStrategy> = [
+  'url',
+  'page',
+  'grayed',
+];
 
 const BUILT_IN_TRANSFORMER_NAMES: ReadonlyArray<BuiltInTransformerName> = [
   'wikilink',
@@ -324,6 +346,115 @@ export class YamlConfigLoader implements ConfigLoader {
         raw.transformer as Record<string, unknown>,
         configPath
       );
+    }
+
+    // Validate and load wikiLink configuration
+    if (raw.wikiLink !== undefined) {
+      if (typeof raw.wikiLink !== 'object' || raw.wikiLink === null) {
+        throw new ConfigError(
+          'wikiLink must be an object',
+          configPath,
+          'wikiLink',
+          { line: this.findFieldLine(content || '', 'wikiLink'), column: 1 }
+        );
+      }
+
+      const wl = raw.wikiLink as Record<string, unknown>;
+      const wikiLinkConfig: WikiLinkConfig = {};
+
+      if (wl.brokenLinkHandling !== undefined) {
+        if (typeof wl.brokenLinkHandling !== 'string') {
+          throw new ConfigError(
+            'wikiLink.brokenLinkHandling must be a string',
+            configPath,
+            'wikiLink.brokenLinkHandling',
+            { line: this.findFieldLine(content || '', 'brokenLinkHandling'), column: 1 }
+          );
+        }
+        const v = wl.brokenLinkHandling as BrokenWikiLinkHandling;
+        if (!BROKEN_WIKILINK_HANDLING_VALUES.includes(v)) {
+          throw new ConfigError(
+            `wikiLink.brokenLinkHandling must be one of: ${BROKEN_WIKILINK_HANDLING_VALUES.join(', ')}`,
+            configPath,
+            'wikiLink.brokenLinkHandling',
+            { line: this.findFieldLine(content || '', 'brokenLinkHandling'), column: 1 }
+          );
+        }
+        wikiLinkConfig.brokenLinkHandling = v;
+      }
+
+      if (wl.brokenLinkPlaceholder !== undefined) {
+        if (typeof wl.brokenLinkPlaceholder !== 'string') {
+          throw new ConfigError(
+            'wikiLink.brokenLinkPlaceholder must be a string',
+            configPath,
+            'wikiLink.brokenLinkPlaceholder',
+            { line: this.findFieldLine(content || '', 'brokenLinkPlaceholder'), column: 1 }
+          );
+        }
+        wikiLinkConfig.brokenLinkPlaceholder = wl.brokenLinkPlaceholder as string;
+      }
+
+      if (wl.addMdExtension !== undefined) {
+        if (typeof wl.addMdExtension !== 'boolean') {
+          throw new ConfigError(
+            'wikiLink.addMdExtension must be a boolean',
+            configPath,
+            'wikiLink.addMdExtension',
+            { line: this.findFieldLine(content || '', 'addMdExtension'), column: 1 }
+          );
+        }
+        wikiLinkConfig.addMdExtension = wl.addMdExtension as boolean;
+      } else {
+        wikiLinkConfig.addMdExtension = DEFAULT_WIKILINK_ADD_MD_EXTENSION;
+      }
+
+      if (wikiLinkConfig.brokenLinkHandling === 'brokenLinkTarget') {
+        if (wl.brokenLinkTarget === undefined || typeof wl.brokenLinkTarget !== 'object' || wl.brokenLinkTarget === null) {
+          throw new ConfigError(
+            'wikiLink.brokenLinkTarget is required when wikiLink.brokenLinkHandling is "brokenLinkTarget"',
+            configPath,
+            'wikiLink.brokenLinkTarget',
+            { line: this.findFieldLine(content || '', 'brokenLinkTarget'), column: 1 }
+          );
+        }
+
+        const blt = wl.brokenLinkTarget as Record<string, unknown>;
+        const strategy = blt.strategy;
+        const target = blt.target;
+
+        if (typeof strategy !== 'string') {
+          throw new ConfigError(
+            'wikiLink.brokenLinkTarget.strategy must be a string',
+            configPath,
+            'wikiLink.brokenLinkTarget.strategy',
+            { line: this.findFieldLine(content || '', 'strategy'), column: 1 }
+          );
+        }
+        if (!BROKEN_WIKILINK_TARGET_STRATEGY_VALUES.includes(strategy as BrokenWikiLinkTargetStrategy)) {
+          throw new ConfigError(
+            `wikiLink.brokenLinkTarget.strategy must be one of: ${BROKEN_WIKILINK_TARGET_STRATEGY_VALUES.join(', ')}`,
+            configPath,
+            'wikiLink.brokenLinkTarget.strategy',
+            { line: this.findFieldLine(content || '', 'strategy'), column: 1 }
+          );
+        }
+        if (typeof target !== 'string' || target.length === 0) {
+          throw new ConfigError(
+            'wikiLink.brokenLinkTarget.target is required and must be a non-empty string',
+            configPath,
+            'wikiLink.brokenLinkTarget.target',
+            { line: this.findFieldLine(content || '', 'target'), column: 1 }
+          );
+        }
+
+        wikiLinkConfig.brokenLinkTarget = {
+          strategy: strategy as BrokenWikiLinkTargetStrategy,
+          target: target as string,
+        };
+      }
+
+      config.wikiLink = wikiLinkConfig;
     }
 
     return config;

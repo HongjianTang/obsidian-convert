@@ -129,6 +129,20 @@ describe('WikiLinkProcessor', () => {
       expect(result.content).toContain('[nonexistent](#)');
     });
 
+    it('should handle broken links with text option', () => {
+      const textProcessor = new WikiLinkProcessor(resolver, {
+        brokenLinkHandling: 'text',
+        addMdExtension: true,
+      });
+
+      const content = 'Link to [[nonexistent]] and [[nonexistent|显示文本]]';
+      const result = textProcessor.process(content, path.join(tempDir, 'test.md'), tempDir);
+
+      expect(result.content).toContain('Link to nonexistent and 显示文本');
+      expect(result.content).not.toContain('[[');
+      expect(result.brokenCount).toBe(2);
+    });
+
     it('should handle multiple WikiLinks', () => {
       const content = 'Links: [[note1]], [[知识库]], [[folder/note2]]';
       const result = processor.process(content, path.join(tempDir, 'test.md'), tempDir);

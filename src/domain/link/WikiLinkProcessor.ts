@@ -17,7 +17,7 @@ export interface BrokenLinkTargetConfig {
  */
 export interface WikiLinkProcessorOptions {
   /** How to handle broken links */
-  brokenLinkHandling: 'keep' | 'remove' | 'placeholder' | 'brokenLinkTarget';
+  brokenLinkHandling: 'keep' | 'remove' | 'placeholder' | 'text' | 'brokenLinkTarget';
   /** Placeholder text for broken links (use {target} for the link target) */
   brokenLinkPlaceholder?: string;
   /** Configuration for brokenLinkTarget strategy */
@@ -147,6 +147,8 @@ export class WikiLinkProcessor {
       case 'placeholder':
         const placeholder = this.options.brokenLinkPlaceholder || '[{target}]';
         return placeholder.replace('{target}', wikiLink.displayText || wikiLink.target);
+      case 'text':
+        return wikiLink.displayText || wikiLink.target;
       case 'brokenLinkTarget':
         return this.handleBrokenLinkTarget(wikiLink);
       case 'keep':

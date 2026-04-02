@@ -20,7 +20,7 @@ export interface StreamConversionOptions {
   /** Output format */
   outputFormat?: 'markdown' | 'mdx' | 'fumadocs';
   /** Broken link handling */
-  brokenLinkHandling?: 'keep' | 'remove' | 'placeholder';
+  brokenLinkHandling?: 'keep' | 'remove' | 'placeholder' | 'text' | 'brokenLinkTarget';
   /** Max content size to buffer for frontmatter detection (default: 1MB) */
   frontmatterBufferSize?: number;
 }

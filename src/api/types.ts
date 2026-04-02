@@ -79,7 +79,7 @@ export interface ObsidianConvertOptions {
   /** Dry run - don't write files */
   dryRun?: boolean;
   /** How to handle broken links */
-  brokenLinkHandling?: 'keep' | 'remove' | 'placeholder';
+  brokenLinkHandling?: 'keep' | 'remove' | 'placeholder' | 'text' | 'brokenLinkTarget';
   /** Warn on broken links */
   warnOnBroken?: boolean;
   /** Attachment output directory */
@@ -199,7 +199,7 @@ export interface InternalConverterOptions {
   verbose?: boolean;
   dryRun?: boolean;
   outputFormat?: 'markdown' | 'mdx' | 'fumadocs';
-  brokenLinkHandling?: 'keep' | 'remove' | 'placeholder';
+  brokenLinkHandling?: 'keep' | 'remove' | 'placeholder' | 'text' | 'brokenLinkTarget';
   warnOnBroken?: boolean;
   streaming?: StreamingConfig;
   worker?: WorkerConfig;

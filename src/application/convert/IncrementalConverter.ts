@@ -139,7 +139,9 @@ export class IncrementalConverter {
 
     try {
       const stats = fs.statSync(filePath);
-      return stats.mtimeMs > fileState.convertedAt;
+      // Compare to the source's known mtime at conversion time.
+      // This avoids clock precision/skew issues across platforms.
+      return stats.mtimeMs > fileState.sourceModified;
     } catch {
       return true; // File doesn't exist or can't be accessed
     }

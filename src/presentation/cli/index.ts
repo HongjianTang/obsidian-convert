@@ -18,7 +18,7 @@ interface ParsedOptions {
   help: boolean;
   interactive: boolean;
   format: 'markdown' | 'mdx' | 'fumadocs';
-  brokenLinks: 'keep' | 'remove' | 'placeholder';
+  brokenLinks: 'keep' | 'remove' | 'placeholder' | 'text' | 'brokenLinkTarget';
   report?: 'json' | 'html';
   'report-output'?: string;
 }
@@ -85,7 +85,7 @@ function parseCliArgs(): ParsedOptions {
     help: values.help as boolean,
     interactive: !values['no-interactive'] as boolean,
     format: values.format as 'markdown' | 'mdx' | 'fumadocs',
-    brokenLinks: values['broken-links'] as 'keep' | 'remove' | 'placeholder',
+    brokenLinks: values['broken-links'] as 'keep' | 'remove' | 'placeholder' | 'text' | 'brokenLinkTarget',
     report: values.report as 'json' | 'html' | undefined,
     'report-output': values['report-output'] as string | undefined,
   };

@@ -92,6 +92,7 @@ export class ObsidianConvert {
       outputDir: options.outputDir || './output',
       attachmentDir: options.attachmentDir,
       linkResolution: {},
+      wikiLink: undefined,
       streaming: options.streaming,
       worker: options.workers,
       incremental: options.incremental,

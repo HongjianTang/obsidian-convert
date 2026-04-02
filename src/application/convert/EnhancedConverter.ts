@@ -69,7 +69,7 @@ export interface EnhancedConverterOptions {
   /** Output format */
   outputFormat?: 'markdown' | 'mdx' | 'fumadocs';
   /** How to handle broken links */
-  brokenLinkHandling?: 'keep' | 'remove' | 'placeholder';
+  brokenLinkHandling?: 'keep' | 'remove' | 'placeholder' | 'text' | 'brokenLinkTarget';
   /** Warn on broken links */
   warnOnBroken?: boolean;
   /** Streaming configuration */
@@ -132,9 +132,12 @@ export class EnhancedConverter {
     });
 
     // Initialize WikiLink processor
+    const wikiLinkConfig = config.wikiLink || {};
     this.wikiLinkProcessor = new WikiLinkProcessor(this.linkResolver, {
-      brokenLinkHandling: options.brokenLinkHandling ?? 'keep',
-      addMdExtension: true,
+      brokenLinkHandling: wikiLinkConfig.brokenLinkHandling ?? options.brokenLinkHandling ?? 'keep',
+      brokenLinkPlaceholder: wikiLinkConfig.brokenLinkPlaceholder,
+      brokenLinkTarget: wikiLinkConfig.brokenLinkTarget,
+      addMdExtension: wikiLinkConfig.addMdExtension ?? true,
     });
 
     // Initialize callout converter

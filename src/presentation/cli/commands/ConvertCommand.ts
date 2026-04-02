@@ -26,7 +26,7 @@ export interface ConvertCommandOptions {
   /** Output format */
   outputFormat?: 'markdown' | 'mdx' | 'fumadocs';
   /** How to handle broken links */
-  brokenLinkHandling?: 'keep' | 'remove' | 'placeholder';
+  brokenLinkHandling?: 'keep' | 'remove' | 'placeholder' | 'text' | 'brokenLinkTarget';
   /** Report format: 'json' or 'html' */
   report?: 'json' | 'html';
   /** Report output path */
